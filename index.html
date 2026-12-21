@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 熟不熟？｜線上是非問答挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.65);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --success: #10b981;
+      --danger: #f43f5e;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Ambient Background Blobs */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.1), transparent 50%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: #0ea5e9;
+      top: -80px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      background: #8b5cf6;
+      bottom: -120px;
+      right: -100px;
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: #06b6d4;
+      top: 40%;
+      left: 60%;
+      opacity: 0.25;
+      animation-delay: -10s;
+      animation-duration: 25s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, 30px) scale(1.08); }
+      100% { transform: translate(-30px, 50px) scale(0.95); }
+    }
+
+    /* Subtle grid overlay */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      z-index: 10;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #e879f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #a855f7 100%);
+      background-size: 200% 200%;
+      box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.55);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-primary:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px -5px rgba(168, 85, 247, 0.65);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Animations */
+    .fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 0.6s ease-out;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      100% { box-shadow: 0 0 0 18px rgba(16, 185, 129, 0); }
+    }
+
+    /* Shimmer Progress Bar */
+    .progress-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* 3D Choice Buttons */
+    .ans-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ans-btn-true {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 2px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 6px 0 rgba(5, 150, 105, 0.35), 0 12px 24px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    .ans-btn-true:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #34d399;
+      box-shadow: 0 9px 0 rgba(5, 150, 105, 0.45), 0 18px 30px -8px rgba(16, 185, 129, 0.35);
+    }
+
+    .ans-btn-true:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(5, 150, 105, 0.4);
+    }
+
+    .ans-btn-false {
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.14) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 2px solid rgba(244, 63, 94, 0.35);
+      box-shadow: 0 6px 0 rgba(225, 29, 72, 0.35), 0 12px 24px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    .ans-btn-false:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #fb7185;
+      box-shadow: 0 9px 0 rgba(225, 29, 72, 0.45), 0 18px 30px -8px rgba(244, 63, 94, 0.35);
+    }
+
+    .ans-btn-false:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(225, 29, 72, 0.4);
+    }
+
+    .ans-btn.correct {
+      border-color: #34d399 !important;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.32) 0%, rgba(6, 78, 59, 0.55) 100%) !important;
+      color: #a7f3d0 !important;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.45) !important;
+      transform: translateY(0) !important;
+    }
+
+    .ans-btn.wrong {
+      border-color: #fb7185 !important;
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.32) 0%, rgba(136, 19, 55, 0.55) 100%) !important;
+      color: #fecdd3 !important;
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.45) !important;
+      transform: translateY(0) !important;
+    }
+
+    /* Count Chip */
+    .chip {
+      transition: all 0.2s ease;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Score Ring SVG */
+    .score-ring-circle {
+      transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Custom Scrollbar for Review List */
+    .review-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .review-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    .review-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Animated Background -->
+  <div class="bg-mesh">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <!-- Confetti Particle Layer -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-2xl mx-auto relative z-10">
+
+    <!-- Start Screen -->
+    <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 fade-in">
+      <!-- Top Badges -->
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          AI 素養互動測驗
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-semibold">
+          🎮 20 大主題 · 100 題是非挑戰
+        </span>
+      </div>
+
+      <!-- Hero Title -->
+      <h1 class="text-4xl sm:text-6xl font-black tracking-tight mb-3 leading-tight">
+        <span class="gradient-text">AI 熟不熟？</span>
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-7">
+        面對 AI 生成的回答、引用與影音，你分得清真假與風險嗎？<br class="hidden sm:inline" />
+        挑戰你的 AI 鑑識力，累積最高連勝紀錄！
+      </p>
+
+      <!-- Mini Feature Pills -->
+      <div class="grid grid-cols-3 gap-2.5 mb-7">
+        <div class="rounded-2xl bg-slate-900/60 border border-white/10 p-3 text-center">
+          <div class="text-lg mb-0.5">⚡</div>
+          <div class="text-xs font-bold text-slate-200">即時解析</div>
+          <div class="text-[11px] text-slate-400">附官方來源</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/60 border border-white/10 p-3 text-center">
+          <div class="text-lg mb-0.5">🔥</div>
+          <div class="text-xs font-bold text-slate-200">連勝挑戰</div>
+          <div class="text-[11px] text-slate-400">Streak 紀錄</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/60 border border-white/10 p-3 text-center">
+          <div class="text-lg mb-0.5">⌨️</div>
+          <div class="text-xs font-bold text-slate-200">快捷操作</div>
+          <div class="text-[11px] text-slate-400">手機/鍵盤雙支援</div>
+        </div>
+      </div>
+
+      <!-- Question Count Selection -->
+      <div class="mb-6">
+        <label class="block text-sm font-semibold text-slate-200 mb-3">
+          選擇挑戰題數
+        </label>
+        <div id="count-buttons" class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button type="button" data-count="10"
+            class="chip active py-3.5 px-2 rounded-2xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/50 cursor-pointer flex flex-col items-center">
+            <span class="font-extrabold text-base sm:text-lg">10 題</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">快速暖身</span>
+          </button>
+          <button type="button" data-count="20"
+            class="chip py-3.5 px-2 rounded-2xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/50 cursor-pointer flex flex-col items-center">
+            <span class="font-extrabold text-base sm:text-lg">20 題</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">進階實力</span>
+          </button>
+          <button type="button" data-count="100"
+            class="chip py-3.5 px-2 rounded-2xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/50 cursor-pointer flex flex-col items-center">
+            <span class="font-extrabold text-base sm:text-lg">全部 100 題</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">終極大師</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic Selection -->
+      <div class="mb-8">
+        <label for="topic-select" class="block text-sm font-semibold text-slate-200 mb-3">
+          選擇挑戰主題
+        </label>
+        <div class="relative">
+          <select id="topic-select"
+            class="w-full appearance-none rounded-2xl border border-white/15 bg-slate-900/75 text-slate-100 py-3.5 px-4 pr-10 text-sm sm:text-base focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 transition-all cursor-pointer">
+            <option value="ALL">🎲 隨機混合（全部 20 個主題 / 100 題）</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        <p id="topic-hint" class="text-xs text-slate-400 mt-2.5 pl-1">
+          目前選擇：隨機混合，將從 100 題中隨機抽選 10 題。
+        </p>
+      </div>
+
+      <button id="start-btn" type="button"
+        class="btn-primary w-full py-4 px-6 rounded-2xl text-white font-black text-lg tracking-wide cursor-pointer flex items-center justify-center gap-2">
+        <span>開始挑戰</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quiz-screen" class="glass-card rounded-3xl p-6 sm:p-10 hidden fade-in">
+      <!-- Top Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <span id="topic-badge"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-500/20 to-purple-500/20 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-bold">
+          主題
+        </span>
+
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <span id="streak-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300">
+            <span>🔥</span>
+            <span id="streak-text">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-900/75 border border-white/10 text-slate-300" id="progress-text">
+            1 / 10
+          </span>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-900/75 border border-white/10 text-slate-200">
+            得分 <strong id="score-text" class="text-sky-400 ml-0.5">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-slate-900/80 rounded-full overflow-hidden mb-8 border border-white/10 p-0.5">
+        <div id="progress-fill" class="progress-shimmer h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+      </div>
+
+      <!-- Question Box -->
+      <div class="min-h-[120px] sm:min-h-[135px] flex items-center justify-center text-center mb-8 px-2">
+        <h2 id="question-text" class="text-xl sm:text-2xl font-extrabold text-white leading-relaxed tracking-wide">
+          題目載入中...
+        </h2>
+      </div>
+
+      <!-- 3D Answer Cards -->
+      <div id="answer-buttons" class="grid grid-cols-2 gap-4 sm:gap-5 mb-5">
+        <button type="button" data-ans="是"
+          class="ans-btn ans-btn-true flex flex-col items-center justify-center gap-1.5 py-6 px-4 rounded-2xl text-white font-black text-2xl cursor-pointer">
+          <span class="text-3xl sm:text-4xl mb-1">⭕</span>
+          <span>是</span>
+          <span class="text-[11px] font-medium text-emerald-300/70 hidden sm:inline mt-0.5">按 O 或 ←</span>
+        </button>
+        <button type="button" data-ans="否"
+          class="ans-btn ans-btn-false flex flex-col items-center justify-center gap-1.5 py-6 px-4 rounded-2xl text-white font-black text-2xl cursor-pointer">
+          <span class="text-3xl sm:text-4xl mb-1">❌</span>
+          <span>否</span>
+          <span class="text-[11px] font-medium text-rose-300/70 hidden sm:inline mt-0.5">按 X 或 →</span>
+        </button>
+      </div>
+
+      <!-- Instant Feedback Box -->
+      <div id="feedback-box" class="hidden rounded-2xl border border-white/15 bg-slate-900/85 p-5 sm:p-6 fade-in">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div id="feedback-status" class="text-lg sm:text-xl font-black"></div>
+          <span id="feedback-streak-note" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30"></span>
+        </div>
+        <p id="feedback-explanation" class="text-slate-200 text-sm sm:text-base leading-relaxed mb-4"></p>
+        <div class="text-xs sm:text-sm text-slate-400 mb-5 p-3 rounded-xl bg-white/5 border border-white/10 flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-300 font-semibold">📚 官方來源：</span>
+          <a id="source-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="text-sky-400 hover:text-sky-300 underline decoration-sky-400/40 underline-offset-4 break-all">
+          </a>
+        </div>
+        <button id="next-btn" type="button"
+          class="btn-primary w-full py-3.5 px-5 rounded-xl text-white font-bold text-base cursor-pointer flex items-center justify-center gap-2">
+          <span>下一題</span>
+          <span class="text-xs font-normal opacity-80 hidden sm:inline">(Enter)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="result-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center hidden fade-in">
+      <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-bold mb-4">
+        🎉 測驗完成
+      </div>
+      <h2 id="result-title" class="text-3xl sm:text-4xl font-black gradient-text mb-6">
+        你的稱號
+      </h2>
+
+      <!-- Animated Score Ring -->
+      <div class="relative inline-flex items-center justify-center mb-6">
+        <svg class="w-40 h-40 sm:w-44 sm:h-44" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#e879f9" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" />
+          <circle id="score-ring" class="score-ring-circle" cx="60" cy="60" r="52" fill="none"
+            stroke="url(#scoreGrad)" stroke-width="10" stroke-linecap="round"
+            stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <div class="flex items-baseline gap-1">
+            <span id="final-score-num" class="text-4xl sm:text-5xl font-black text-white">0</span>
+            <span class="text-lg font-bold text-slate-400">/<span id="final-total-num">10</span></span>
+          </div>
+          <span id="result-rate" class="text-xs font-bold text-sky-300 mt-1">0% 正確</span>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
+        <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5">
+          <div class="text-xs text-slate-400 mb-1">最高連勝</div>
+          <div class="text-xl font-black text-amber-300">🔥 <span id="max-streak-num">0</span> 題</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5">
+          <div class="text-xs text-slate-400 mb-1">答錯題數</div>
+          <div class="text-xl font-black text-rose-300">📝 <span id="wrong-count-num">0</span> 題</div>
+        </div>
+      </div>
+
+      <p id="result-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-md mx-auto mb-7"></p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
+        <button id="restart-btn" type="button"
+          class="btn-primary w-full sm:w-auto sm:min-w-[200px] py-3.5 px-8 rounded-2xl text-white font-extrabold text-base cursor-pointer">
+          🔄 再玩一次
+        </button>
+        <button id="toggle-review-btn" type="button"
+          class="hidden w-full sm:w-auto sm:min-w-[180px] py-3.5 px-6 rounded-2xl border border-white/20 bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-base transition-all cursor-pointer">
+          查看錯題回顧
+        </button>
+      </div>
+
+      <!-- Wrong Answer Review Section -->
+      <div id="review-section" class="hidden text-left mt-6 pt-6 border-t border-white/10 fade-in">
+        <h3 class="text-base font-extrabold text-white mb-4 flex items-center gap-2">
+          <span>📋 錯題解析回顧</span>
+        </h3>
+        <div id="review-list" class="review-scroll max-h-80 overflow-y-auto space-y-3 pr-1"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 mt-6">
+      AI 熟不熟？是非問答遊戲 ｜ 支援手機與電腦瀏覽
+    </footer>
+  </div>
+
+  <script>
+    // 20 個核心主題（共 100 題，每主題 5 題）
+    const TOPICS = [
+      "回答可信度", "工具與時效", "公務決策", "研究資料保護", "揭露與紀錄",
+      "研究責任", "課程規範", "學習與誠信", "個資與隱私", "合成影音",
+      "偏見與查證", "引用與連結", "Gemini 的來源", "Agent 權限與步驟", "Agent 任務驗收",
+      "指令與背景", "範例與格式", "追問與改寫", "說清楚需求", "誰發布的指引"
+    ];
+
+    // 內建 100 題是非題庫
+    const QUESTIONS = [
+      // 1. 回答可信度 (1-5)
+      { id: 1, topic: "回答可信度", question: "回答寫得很肯定，就能證明 AI 查過資料。", answer: "否", explanation: "肯定的語氣只反映表達方式，不能證明模型查過來源。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+      { id: 2, topic: "回答可信度", question: "即使列出作者與期刊，這篇論文仍可能不存在。", answer: "是", explanation: "模型可能拼出看似完整的引用，須用篇名、作者回查期刊。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+      { id: 3, topic: "回答可信度", question: "只要引號完整，就能把 AI 給的句子當成作者原話。", answer: "否", explanation: "引號只標示格式，必須找到原文才能確認逐字引述。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+      { id: 4, topic: "回答可信度", question: "問同一個問題兩次得到相同答案，代表該答案一定正確。", answer: "否", explanation: "模型可能對同一個錯誤概念保持一致的幻覺輸出，重複提問不能取代外部查證。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+      { id: 5, topic: "回答可信度", question: "使用 AI 撰寫重要報告時，仍應對其中的統計數字進行人工核對。", answer: "是", explanation: "生成式 AI 容易編造看似合理的數據與百分比，必須回到原始資料表驗證。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+
+      // 2. 工具與時效 (6-10)
+      { id: 6, topic: "工具與時效", question: "所有 AI 聊天機器人預設都能即時讀取今天的新聞與股價。", answer: "否", explanation: "若未開啟連網搜尋工具，模型知識僅止於訓練資料的截止日期。", source: "OpenAI｜ChatGPT 搜尋與即時資訊", url: "https://help.openai.com/" },
+      { id: 7, topic: "工具與時效", question: "詢問最新修法條文時，應優先查閱官方全國法規資料庫而非僅問 AI。", answer: "是", explanation: "法規時常更新，AI 可能提供舊版條文或錯誤解釋。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 8, topic: "工具與時效", question: "開啟連網搜尋功能的 AI 就永遠不會提供過時的資訊。", answer: "否", explanation: "搜尋工具仍可能抓取到舊網頁或摘要錯誤，仍須確認網頁發布日期。", source: "Google｜Gemini 應用說明", url: "https://support.google.com/gemini" },
+      { id: 9, topic: "工具與時效", question: "不同版本的 AI 模型，其知識截止日期與推理能力可能不同。", answer: "是", explanation: "使用前了解工具版本與限制，有助於判斷哪些任務需要搭配搜尋工具。", source: "OpenAI｜模型說明文件", url: "https://platform.openai.com/docs/models" },
+      { id: 10, topic: "工具與時效", question: "AI 幫你計算複雜的財務報表時，完全不需要用試算表驗算。", answer: "否", explanation: "純文字預測模型在數學運算上容易出錯，應交由程式碼或試算表工具計算並驗算。", source: "OpenAI｜ChatGPT 最佳實務", url: "https://help.openai.com/" },
+
+      // 3. 公務決策 (11-15)
+      { id: 11, topic: "公務決策", question: "公務人員可以直接將 AI 產出的分析報告作為最終行政處分依據，無須審核。", answer: "否", explanation: "公務業務涉及人民權益，行政決定必須由機關人員負責並經人工審查確認。", source: "行政院｜行政院及所屬機關（構）使用生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 12, topic: "公務決策", question: "製作機密文書時，應禁止使用外部生成式 AI 工具。", answer: "是", explanation: "為防止國家機密與公務秘密外洩，機密文書應由承辦人員親自撰寫。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 13, topic: "公務決策", question: "業務承辦人使用 AI 協助撰擬公文草稿後，仍須對內容的正確性負全責。", answer: "是", explanation: "AI 僅為輔助工具，最終簽核與責任歸屬仍為公務機關與人員。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 14, topic: "公務決策", question: "未經機關同意，可以把內部未公開的會議紀錄全文貼給免費版 AI 做摘要。", answer: "否", explanation: "外部免費 AI 可能將輸入內容用於模型訓練，導致內部資料外洩。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 15, topic: "公務決策", question: "使用 AI 輔助公務業務時，應注意不得侵害他人智慧財產權。", answer: "是", explanation: "AI 生成內容可能與受保護著作高度相似，公開發布前須留意授權與侵權風險。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+
+      // 4. 研究資料保護 (16-20)
+      { id: 16, topic: "研究資料保護", question: "將含有受試者姓名與聯絡方式的訪談逐字稿直接上傳給公開 AI，不會有倫理風險。", answer: "否", explanation: "研究資料包含個人隱私，上傳前必須去識別化並確認符合 IRB 倫理審查規範。", source: "國科會｜學術研究使用生成式 AI 建議", url: "https://www.nstc.gov.tw/" },
+      { id: 17, topic: "研究資料保護", question: "在尚未取得計畫主持人同意前，可以把未發表的同儕審查論文交給 AI 幫你寫審查意見。", answer: "否", explanation: "未發表稿件屬於機密資訊，上傳至 AI 可能違反保密義務與學術倫理。", source: "國科會｜學術研究使用生成式 AI 建議", url: "https://www.nstc.gov.tw/" },
+      { id: 18, topic: "研究資料保護", question: "若需使用 AI 處理研究數據，應先確認該工具的資料隱私條款與訓練退出設定。", answer: "是", explanation: "確認是否關閉「用於改善模型」或採用企業/校園授權版本，能降低外洩風險。", source: "OpenAI｜資料隱私與控制", url: "https://openai.com/policies/privacy-policy/" },
+      { id: 19, topic: "研究資料保護", question: "將受試者資料去識別化後，就一定能完全符合所有研究機構的 AI 使用規定。", answer: "否", explanation: "仍需確認計畫書、同意書及機構規範是否允許將去識別化資料交由第三方雲端處理。", source: "國科會｜學術研究使用生成式 AI 建議", url: "https://www.nstc.gov.tw/" },
+      { id: 20, topic: "研究資料保護", question: "使用校園或企業授權版的 AI 工具，通常比一般免費版有更明確的資料不訓練承諾。", answer: "是", explanation: "企業與教育授權通常具備契約保障，預設不會將用戶對話用於訓練公開模型。", source: "Google Workspace｜Gemini 隱私保護", url: "https://support.google.com/a/answer/14130944" },
+
+      // 5. 揭露與紀錄 (21-25)
+      { id: 21, topic: "揭露與紀錄", question: "論文或報告中使用了 AI 協助潤飾文字，應依規定揭露使用工具與用途。", answer: "是", explanation: "透明揭露有助於維護學術誠信，讓讀者與審查者了解研究產出過程。", source: "國科會｜學術倫理與 AI 揭露指引", url: "https://www.nstc.gov.tw/" },
+      { id: 22, topic: "揭露與紀錄", question: "只要把 AI 生成的段落稍微改寫幾個字，就不需要保留原始提示詞與對話紀錄。", answer: "否", explanation: "保留使用紀錄、提示詞與日期，有助於日後驗證、除錯與學術查核。", source: "國科會｜學術倫理與 AI 揭露指引", url: "https://www.nstc.gov.tw/" },
+      { id: 23, topic: "揭露與紀錄", question: "生成式 AI 工具本身可以列為學術論文的共同作者。", answer: "否", explanation: "AI 無法承擔研究責任，不符合多數國際期刊與學術機構對作者的定義。", source: "COPE｜Authorship and AI tools", url: "https://publicationethics.org/" },
+      { id: 24, topic: "揭露與紀錄", question: "在報告中揭露使用 AI 時，最好能具體說明使用了哪個模型版本及協助的章節。", answer: "是", explanation: "具體說明使用範圍能提升透明度，避免產生不必要的誤解。", source: "APA Style｜How to cite ChatGPT", url: "https://apastyle.apa.org/blog/how-to-cite-chatgpt" },
+      { id: 25, topic: "揭露與紀錄", question: "若使用 AI 協助生成圖片或圖表，不需要在圖說中標註來源。", answer: "否", explanation: "合成視覺內容應明確標註為 AI 生成並說明使用的工具，避免誤導讀者。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+
+      // 6. 研究責任 (26-30)
+      { id: 26, topic: "研究責任", question: "如果 AI 在文獻回顧中捏造了參考文獻，責任應該由 AI 開發公司承擔。", answer: "否", explanation: "作者對提交的論文內容負全責，引用前必須親自查證每一筆文獻。", source: "COPE｜Authorship and AI tools", url: "https://publicationethics.org/" },
+      { id: 27, topic: "研究責任", question: "使用 AI 撰寫統計分析程式碼後，研究者仍須驗證程式碼的邏輯與執行結果。", answer: "是", explanation: "AI 產出的程式碼可能含有細微邏輯錯誤或使用錯誤的統計檢定方法。", source: "國科會｜學術倫理與 AI 揭露指引", url: "https://www.nstc.gov.tw/" },
+      { id: 28, topic: "研究責任", question: "可以用 AI 生成的虛擬問卷回覆數據，直接混入真實調查樣本中做分析。", answer: "否", explanation: "這屬於嚴重的造假行為，違反學術倫理與研究誠信。", source: "國科會｜學術倫理與 AI 揭露指引", url: "https://www.nstc.gov.tw/" },
+      { id: 29, topic: "研究責任", question: "AI 協助翻譯國外文獻後，研究者仍應對照原文確認專有名詞的準確性。", answer: "是", explanation: "機器翻譯容易忽略學科特定語境與定義，必須經過專業人員校對。", source: "國科會｜學術倫理與 AI 揭露指引", url: "https://www.nstc.gov.tw/" },
+      { id: 30, topic: "研究責任", question: "使用 AI 進行腦力激盪產生研究假說後，不需再查閱既有文獻就能直接宣告創新。", answer: "否", explanation: "仍須進行完整的文獻檢索與評估，以確認該假說是否已被研究過及是否具可行性。", source: "國科會｜學術倫理與 AI 揭露指引", url: "https://www.nstc.gov.tw/" },
+
+      // 7. 課程規範 (31-35)
+      { id: 31, topic: "課程規範", question: "在未確認授課教師規定的情況下，預設每一堂課都可以用 AI 代寫作業。", answer: "否", explanation: "每門課程的評量目標不同，應先閱讀課程大綱中的 AI 使用規範或詢問教師。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+      { id: 32, topic: "課程規範", question: "如果老師規定作業「禁止使用 AI」，但允許使用字典，就不該用 AI 改寫整篇作文。", answer: "是", explanation: "遵守課程規範是學習誠信的基本要求，若有疑慮應主動向教師確認邊界。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+      { id: 33, topic: "課程規範", question: "教師在設計作業時，清楚說明 AI 可使用的範圍（例如可腦力激盪、不可代寫）有助於減少爭議。", answer: "是", explanation: "明確的課程規範能引導學生正確運用工具，兼顧科技素養與學習成效。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+      { id: 34, topic: "課程規範", question: "「AI 偵測工具」的檢測結果 100% 準確，可以單獨作為判定學生作弊的唯一證據。", answer: "否", explanation: "AI 偵測工具存在誤判率（尤其是對非母語寫作者），不應作為唯一的處分依據。", source: "OpenAI｜AI 文字分類器限制說明", url: "https://openai.com/" },
+      { id: 35, topic: "課程規範", question: "遇到老師要求附上 AI 對話紀錄作為作業附件時，學生應如實提供。", answer: "是", explanation: "這能展現學生的思考與迭代過程，也是評量批判性思考的一種方式。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+
+      // 8. 學習與誠信 (36-40)
+      { id: 36, topic: "學習與誠信", question: "把 AI 當成 24 小時的家教，請它出練習題並引導自己思考解題步驟，是良好的學習方式。", answer: "是", explanation: "主動提問與練習能強化理解，避免過度依賴 AI 直接給答案。", source: "教育部｜中小學與大專 AI 素養指引", url: "https://www.edu.tw/" },
+      { id: 37, topic: "學習與誠信", question: "直接複製 AI 生成的報告交差，雖然省時間但會剝奪自己練習組織與寫作的機會。", answer: "是", explanation: "作業的目的在於培養核心能力，外包思考會讓學習效果大幅下降。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+      { id: 38, topic: "學習與誠信", question: "只要通過 AI 偵測工具的檢查，把 AI 寫的作業當成自己原創的就是誠信的表現。", answer: "否", explanation: "學術誠信在於真實反映自己的努力與貢獻，而非規避偵測工具。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+      { id: 39, topic: "學習與誠信", question: "使用 AI 潤飾自己的文章後，花時間比較前後差異並理解修改原因，有助於提升寫作能力。", answer: "是", explanation: "把 AI 當作回饋工具而非代筆工具，能將輸出轉化為自己的能力。", source: "UNESCO｜Guidance for generative AI in education", url: "https://www.unesco.org/" },
+      { id: 40, topic: "學習與誠信", question: "準備考試時，只需背誦 AI 提供的重點整理，完全不用回頭看課本與講義。", answer: "否", explanation: "AI 摘要可能遺漏考試關鍵細節或產生誤解，仍須對照教材確認。", source: "UNESCO｜Guidance for generative AI in education", url: "https://www.unesco.org/" },
+
+      // 9. 個資與隱私 (41-45)
+      { id: 41, topic: "個資與隱私", question: "可以把自己的身分證字號、銀行帳號或密碼輸入 AI 聊天視窗請它幫忙檢查格式。", answer: "否", explanation: "切勿將高度敏感的個人資訊輸入外部 AI 服務，以免遭受資料外洩或詐騙。", source: "數位發展部｜個資保護與 AI 安全", url: "https://moda.gov.tw/" },
+      { id: 42, topic: "個資與隱私", question: "在使用 AI 協助修改履歷時，可以先將電話、地址與全名移除或替換成代號。", answer: "是", explanation: "最小化個資揭露原則能在享受便利的同時有效保護個人隱私。", source: "數位發展部｜個資保護與 AI 安全", url: "https://moda.gov.tw/" },
+      { id: 43, topic: "個資與隱私", question: "只要我把聊天紀錄從介面上刪除，我的資料就一定立刻從 AI 公司的所有伺服器永久消失。", answer: "否", explanation: "部分服務可能有暫存期、備份機制或已納入訓練資料，需依該平台隱私政策而定。", source: "OpenAI｜Privacy Policy", url: "https://openai.com/policies/privacy-policy/" },
+      { id: 44, topic: "個資與隱私", question: "未經朋友同意，可以把朋友的私人照片上傳到 AI 換臉工具做搞笑影片。", answer: "否", explanation: "這可能侵害他人的肖像權、隱私權與名譽權，並衍生深偽詐騙風險。", source: "數位發展部｜個資保護與 AI 安全", url: "https://moda.gov.tw/" },
+      { id: 45, topic: "個資與隱私", question: "定期檢查並關閉 AI 帳號中「允許將對話用於模型訓練」的選項，有助於降低隱私風險。", answer: "是", explanation: "善用隱私控制設定是管理個人數位足跡的好習慣。", source: "OpenAI｜Data Controls FAQ", url: "https://help.openai.com/" },
+
+      // 10. 合成影音 (46-50)
+      { id: 46, topic: "合成影音", question: "接到聲音聽起來完全像親友的電話要求緊急匯款，只要聲音很像就可以馬上轉帳。", answer: "否", explanation: "AI 語音複製技術只需數秒音檔即可模仿人聲，應立即掛斷並透過原聯絡方式查證。", source: "警政署 165 全民防騙網", url: "https://165.npa.gov.tw/" },
+      { id: 47, topic: "合成影音", question: "影片中的人物眨眼自然、嘴型同步，就絕對不會是 AI 生成的深偽（Deepfake）影片。", answer: "否", explanation: "現代合成技術已非常逼真，不能單靠眨眼或嘴型等單一破綻判斷真偽。", source: "台灣事實查核中心｜深偽影音辨識", url: "https://tfc-taiwan.org.tw/" },
+      { id: 48, topic: "合成影音", question: "檢視可疑照片時，留意背景文字是否扭曲、光影是否一致，是初步辨識 AI 圖片的方法之一。", answer: "是", explanation: "細節邏輯矛盾（如不合理的文字、手指、陰影）仍是辨識合成圖的重要線索。", source: "台灣事實查核中心｜AI 圖片辨識", url: "https://tfc-taiwan.org.tw/" },
+      { id: 49, topic: "合成影音", question: "遇到網傳名人推薦投資的影片時，應該先查證該名人的官方社群與權威媒體報導。", answer: "是", explanation: "交叉比對官方來源與可信媒體，是最穩健的反詐騙查核方式。", source: "警政署 165 全民防騙網", url: "https://165.npa.gov.tw/" },
+      { id: 50, topic: "合成影音", question: "只要圖片沒有浮水印，就代表它一定是真實拍攝的照片。", answer: "否", explanation: "並非所有 AI 生成工具都會加上明顯浮水印，且浮水印也可能被裁切或移除。", source: "Google｜SynthID 浮水印說明", url: "https://deepmind.google/technologies/synthid/" },
+
+      // 11. 偏見與查證 (51-55)
+      { id: 51, topic: "偏見與查證", question: "AI 是由電腦演算法運作的，因此它的回答永遠絕對客觀、沒有任何文化或性別偏見。", answer: "否", explanation: "模型從人類歷史資料中學習，可能會放大資料中原本存在的刻板印象與偏見。", source: "UNESCO｜Recommendation on the Ethics of AI", url: "https://www.unesco.org/" },
+      { id: 52, topic: "偏見與查證", question: "請 AI 生成「工程師」或「護理師」的圖片時，若出現單一性別傾向，反映的是訓練資料的偏見。", answer: "是", explanation: "使用者可以在提示詞中明確指定多元背景，並對輸出保持敏感度。", source: "UNESCO｜Recommendation on the Ethics of AI", url: "https://www.unesco.org/" },
+      { id: 53, topic: "偏見與查證", question: "遇到爭議性社會議題時，請 AI 列出支持與反對雙方的觀點，有助於避免確認偏誤。", answer: "是", explanation: "主動要求多元視角可以減少自己只看到單一立場的盲點。", source: "OpenAI｜中性立場與多元觀點指南", url: "https://openai.com/" },
+      { id: 54, topic: "偏見與查證", question: "AI 聊天機器人有時會為了迎合使用者的提問方式，而同意使用者原本錯誤的前提（阿諛奉承）。", answer: "是", explanation: "提問時若帶有強烈暗示（如「為什麼 X 一定是對的？」），容易引導模型附和錯誤觀點。", source: "Anthropic｜Understanding Sycophancy in LLMs", url: "https://www.anthropic.com/" },
+      { id: 55, topic: "偏見與查證", question: "針對健康醫療或法律問題，只需聽信 AI 的單一建議，無須諮詢專業醫師或律師。", answer: "否", explanation: "高風險領域決策必須結合專業人士的判斷，AI 只能作為初步了解與準備問題的輔助。", source: "WHO｜Ethics and governance of AI for health", url: "https://www.who.int/" },
+
+      // 12. 引用與連結 (56-60)
+      { id: 56, topic: "引用與連結", question: "AI 提供的網址格式看起來像正規網站（例如 .gov 或 .edu），點開來就一定會是真實有效的頁面。", answer: "否", explanation: "模型可能拼湊出看似合法但實際上回傳 404 或指向無關內容的網址。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+      { id: 57, topic: "引用與連結", question: "驗證 AI 給的連結時，除了確認打得開，還要確認網頁內文真的支持 AI 所寫的論點。", answer: "是", explanation: "有時連結是真的，但 AI 錯誤解讀或過度推論了該網頁的內容。", source: "Google｜Gemini 查證回答說明", url: "https://support.google.com/gemini" },
+      { id: 58, topic: "引用與連結", question: "使用 DOI（數位物件識別碼）回查論文，是驗證學術引用真偽的有效方法。", answer: "是", explanation: "將 DOI 輸入 doi.org 可直接跳轉至出版商頁面，迅速確認篇名與作者是否相符。", source: "CrossRef｜DOI 查詢工具", url: "https://www.crossref.org/" },
+      { id: 59, topic: "引用與連結", question: "在報告中直接把 AI 對話連結貼上去，就可以完全取代原始文獻的引用。", answer: "否", explanation: "學術與正式報告應引用第一手原始資料來源，而非僅引用 AI 的二手摘要。", source: "APA Style｜How to cite ChatGPT", url: "https://apastyle.apa.org/blog/how-to-cite-chatgpt" },
+      { id: 60, topic: "引用與連結", question: "如果你發現 AI 給的網址無法開啟，可以請它重新核對，或直接改用搜尋引擎搜尋關鍵字。", answer: "是", explanation: "善用傳統搜尋引擎或學術資料庫查證關鍵字，通常比反覆追問 AI 更可靠。", source: "Google｜搜尋與查證技巧", url: "https://support.google.com/" },
+
+      // 13. Gemini 的來源 (61-65)
+      { id: 61, topic: "Gemini 的來源", question: "在 Gemini 中點擊「複查回答（G 圖示）」標示為綠色的句子，表示網路上有找到相似內容，但仍須點開確認上下文。", answer: "是", explanation: "綠色標示代表搜尋到類似敘述，但不保證完整語境或來源本身絕對正確。", source: "Google｜在 Gemini 中複查回答", url: "https://support.google.com/gemini/answer/14143489" },
+      { id: 62, topic: "Gemini 的來源", question: "Gemini 回答中標示為橘黃色的段落，代表網路上已經完全證實它是對的。", answer: "否", explanation: "橘黃色表示找到可能不同的內容或找不到足夠相似的來源，需要使用者特別查核。", source: "Google｜在 Gemini 中複查回答", url: "https://support.google.com/gemini/answer/14143489" },
+      { id: 63, topic: "Gemini 的來源", question: "即使 Gemini 連接了 Google 搜尋，它仍可能把不同網頁的資訊錯誤拼接在一起。", answer: "是", explanation: "綜合摘要時仍有機會發生張冠李戴，關鍵事實務必點擊來源連結閱讀原文。", source: "Google｜Gemini 應用程式說明", url: "https://support.google.com/gemini" },
+      { id: 64, topic: "Gemini 的來源", question: "在 Gemini 裡上傳自己的 PDF 檔案後，要求它「只根據檔案內容回答」有助於減少外部雜訊。", answer: "是", explanation: "明確限制回答範圍能降低模型自行腦補的比例，但仍建議要求標註頁碼以便核對。", source: "Google｜使用 Gemini 分析檔案", url: "https://support.google.com/gemini" },
+      { id: 65, topic: "Gemini 的來源", question: "如果 Gemini 回答中沒有顯示任何參考連結，代表該資訊是全球公認的絕對真理。", answer: "否", explanation: "沒有來源連結可能只是模型根據記憶生成或搜尋失敗，更應該主動查證。", source: "Google｜在 Gemini 中複查回答", url: "https://support.google.com/gemini/answer/14143489" },
+
+      // 14. Agent 權限與步驟 (66-70)
+      { id: 66, topic: "Agent 權限與步驟", question: "AI Agent（代理人）在執行刪除檔案或發送外部郵件等不可逆動作前，應先設定人工確認步驟。", answer: "是", explanation: "「人在迴路中（Human-in-the-loop）」能防止代理人因誤解指令造成嚴重損失。", source: "OpenAI｜AI Agents 安全指引", url: "https://openai.com/" },
+      { id: 67, topic: "Agent 權限與步驟", question: "為了讓 AI Agent 做事方便，應該一開始就把所有帳號的最高管理員權限都交給它。", answer: "否", explanation: "應遵循「最小權限原則」，只授予完成該任務所需的最低權限與存取範圍。", source: "OWASP｜LLM Top 10 安全原則", url: "https://owasp.org/" },
+      { id: 68, topic: "Agent 權限與步驟", question: "將複雜任務拆解成清楚的步驟並限制工具呼叫次數，能避免 AI Agent 陷入無限迴圈或浪費費用。", answer: "是", explanation: "清晰的流程設計與邊界限制（如最大步數）是部署代理人的關鍵最佳實務。", source: "Anthropic｜Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents" },
+      { id: 69, topic: "Agent 權限與步驟", question: "AI Agent 在讀取外部網頁或郵件時，完全不會受到惡意文字指令（Prompt Injection）的影響。", answer: "否", explanation: "間接提示詞注入可能誘導代理人執行未經授權的動作，必須隔離不可信的輸入。", source: "OWASP｜LLM Top 10 安全原則", url: "https://owasp.org/" },
+      { id: 70, topic: "Agent 權限與步驟", question: "記錄 AI Agent 每一步呼叫的工具、輸入參數與執行結果，有助於發生異常時追蹤除錯。", answer: "是", explanation: "完整的可觀測性與稽核紀錄是安全運用自動化代理人的基礎。", source: "Anthropic｜Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents" },
+
+      // 15. Agent 任務驗收 (71-75)
+      { id: 71, topic: "Agent 任務驗收", question: "AI Agent 回報「任務已完成」時，我們就不需要親自檢查最終產出結果是否正確。", answer: "否", explanation: "代理人可能只完成部分步驟或出現靜默錯誤，必須有客觀的驗收標準與人工複核。", source: "Anthropic｜Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents" },
+      { id: 72, topic: "Agent 任務驗收", question: "在交辦任務前先定義明確的「成功標準」（例如格式、筆數、驗證條件），能提升驗收效率。", answer: "是", explanation: "有可量化的驗收標準，才能客觀判斷 Agent 的輸出是否達標。", source: "OpenAI｜Prompt & Agent Evaluation", url: "https://platform.openai.com/docs/" },
+      { id: 73, topic: "Agent 任務驗收", question: "測試新的 AI Agent 工作流時，應先在正式生產環境與真實客戶資料上直接跑跑看。", answer: "否", explanation: "應先在沙盒測試環境使用模擬資料進行驗證，確認安全無誤後再上線。", source: "OWASP｜LLM Top 10 安全原則", url: "https://owasp.org/" },
+      { id: 74, topic: "Agent 任務驗收", question: "建立自動化單元測試或檢查清單，可以輔助確認 AI Agent 處理後的資料是否遺漏欄位。", answer: "是", explanation: "結合程式化檢查與人工抽查，是確保品質穩定度最好的方式。", source: "Anthropic｜Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents" },
+      { id: 75, topic: "Agent 任務驗收", question: "只要第一次測試成功，未來每次執行 AI Agent 的結果都保證 100% 一模一樣。", answer: "否", explanation: "語言模型具有隨機性，且外部網頁或 API 狀態會改變，需持續監控與抽驗。", source: "OpenAI｜Evaluation Best Practices", url: "https://platform.openai.com/docs/" },
+
+      // 16. 指令與背景 (76-80)
+      { id: 76, topic: "指令與背景", question: "給 AI 明確的任務背景、目標受眾與限制條件，通常能得到更貼近需求的回答。", answer: "是", explanation: "提供充足脈絡（Context）能減少 AI 猜測，大幅提高回答的實用性與精準度。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 77, topic: "指令與背景", question: "指令寫得越短、越模糊，AI 越能展現高智商並精準猜中我心中的想法。", answer: "否", explanation: "模糊指令容易導致過於空泛的回答，明確說明要求才是有效溝通。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 78, topic: "指令與背景", question: "在提問時指定 AI 扮演的角色（例如「請以高中物理老師的口吻解釋」），有助於調整說明的難度與語氣。", answer: "是", explanation: "設定角色與受眾能有效控制輸出的專業程度與表達風格。", source: "Google｜Gemini 提示詞撰寫指南", url: "https://workspace.google.com/resources/ai/" },
+      { id: 79, topic: "指令與背景", question: "如果希望 AI 不要編造不知道的資訊，可以在指令中明確要求「找不到資料時請直接回答不知道」。", answer: "是", explanation: "給模型「允許承認不知道」的出口，能略微降低強行猜測的傾向（但仍需查證）。", source: "Anthropic｜Prompt Engineering Overview", url: "https://docs.anthropic.com/" },
+      { id: 80, topic: "指令與背景", question: "把不同主題、毫不相干的任務全部塞進同一個非常長的對話串裡，永遠能保持最佳的回答品質。", answer: "否", explanation: "過長或混雜的對話容易稀釋注意力，切換新任務時開啟新對話通常效果更好。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+
+      // 17. 範例與格式 (81-85)
+      { id: 81, topic: "範例與格式", question: "在指令中提供 1 到 3 個理想的輸出範例（Few-shot），能幫助 AI 更穩定地模仿你要的格式與風格。", answer: "是", explanation: "「做給它看」往往比用長篇大論形容格式更容易達成一致的結果。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 82, topic: "範例與格式", question: "要求 AI 以 Markdown 表格、條列清單或 JSON 格式輸出，可以大幅減少後續人工整理的時間。", answer: "是", explanation: "明確指定結構化輸出格式，方便直接複製貼上到報告或程式中。", source: "Google｜Gemini 提示詞撰寫指南", url: "https://workspace.google.com/resources/ai/" },
+      { id: 83, topic: "範例與格式", question: "如果沒有指定字數上限或段落數量，AI 每次都會自動產出剛好符合你簡報版面的長度。", answer: "否", explanation: "明確寫出「限 100 字內」或「分成 3 點」能更精準地控制輸出篇幅。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 84, topic: "範例與格式", question: "使用分隔符號（如引號、--- 或 XML 標籤）將「指令」與「待處理文章」分開，能降低 AI 混淆兩者的機率。", answer: "是", explanation: "清晰的結構分隔讓模型更容易分辨哪些是規則、哪些是輸入資料。", source: "Anthropic｜Use XML tags to structure prompts", url: "https://docs.anthropic.com/" },
+      { id: 85, topic: "範例與格式", question: "我們只能請 AI 輸出純文字，絕對無法要求它列出比較表或程式碼區塊。", answer: "否", explanation: "現代 AI 聊天介面都能流暢輸出表格、程式碼、LaTeX 公式與結構化資料。", source: "OpenAI｜ChatGPT 功能說明", url: "https://help.openai.com/" },
+
+      // 18. 追問與改寫 (86-90)
+      { id: 86, topic: "追問與改寫", question: "第一次得到的回答不夠滿意時，直接放棄並認定這個 AI 沒用，是最有效率的方法。", answer: "否", explanation: "與 AI 協作是迭代的過程，透過具體回饋與追問往往能快速改善輸出品質。", source: "Google｜Gemini 提示詞撰寫指南", url: "https://workspace.google.com/resources/ai/" },
+      { id: 87, topic: "追問與改寫", question: "追問時明確指出「哪一段太籠統、哪一個語氣太生硬」，比只說「再寫好一點」有效得多。", answer: "是", explanation: "具體的修改方向能讓模型精準調整，避免把原本寫好的部分也改壞。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 88, topic: "追問與改寫", question: "可以請 AI 先列出這篇文章的架構大綱，確認沒問題後再請它逐段擴寫。", answer: "是", explanation: "「先骨架、後血肉」的分段策略能大幅提高長篇文章的邏輯連貫度。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 89, topic: "追問與改寫", question: "請 AI 針對自己剛剛寫好的草稿進行「反方審查」或「找出邏輯漏洞」，有助於提升作品品質。", answer: "是", explanation: "切換批判視角可以幫助你發現盲點與論證不足的地方。", source: "Anthropic｜Prompt Engineering Overview", url: "https://docs.anthropic.com/" },
+      { id: 90, topic: "追問與改寫", question: "如果同一段內容改寫了 10 次還是有事實錯誤，只要繼續多按幾次重新生成就一定會變正確。", answer: "否", explanation: "面對知識盲區時，應主動補充正確資料或自行查證，而非單靠運氣抽獎。", source: "OpenAI｜ChatGPT 的回答可信嗎？", url: "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+
+      // 19. 說清楚需求 (91-95)
+      { id: 91, topic: "說清楚需求", question: "在要求 AI 幫忙分析前，先告訴它「你要避免什麼」（例如：不要使用艱澀術語），有助於貼合讀者需求。", answer: "是", explanation: "清楚列出正向目標與負向限制，能讓產出更精準。", source: "Google｜Gemini 提示詞撰寫指南", url: "https://workspace.google.com/resources/ai/" },
+      { id: 92, topic: "說清楚需求", question: "如果自己也不確定該提供哪些資訊給 AI，可以請 AI 先反問你 3 個澄清問題再開始執行。", answer: "是", explanation: "讓 AI 主動引導澄清需求，是解決問題描述不清的絕佳技巧。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 93, topic: "說清楚需求", question: "撰寫會議通知信時，不給時間、地點與對象，AI 也能自己知道你什麼時候要開會。", answer: "否", explanation: "AI 無法讀心，所有關鍵事實要素都必須由使用者明確提供。", source: "Google｜Gemini 提示詞撰寫指南", url: "https://workspace.google.com/resources/ai/" },
+      { id: 94, topic: "說清楚需求", question: "把一個超大的專案請求（例如「幫我寫完整本計畫書」）拆成多個小任務逐一完成，成功率通常更高。", answer: "是", explanation: "任務拆解能降低單次輸出的認知負擔，讓每個章節都更有深度。", source: "OpenAI｜Prompt Engineering Guide", url: "https://platform.openai.com/docs/guides/prompt-engineering" },
+      { id: 95, topic: "說清楚需求", question: "使用 AI 翻譯文件時，說明這份文件是「正式合約」還是「社群貼文」，會影響它的用詞選擇。", answer: "是", explanation: "提供使用情境與語域（Register），能讓翻譯更符合實際溝通需求。", source: "Google｜Gemini 提示詞撰寫指南", url: "https://workspace.google.com/resources/ai/" },
+
+      // 20. 誰發布的指引 (96-100)
+      { id: 96, topic: "誰發布的指引", question: "判斷一份「AI 使用規範」是否適用自己時，應先確認發布單位（例如政府機關、學校、期刊或企業）與適用對象。", answer: "是", explanation: "不同組織對機密、揭露與允許範圍的要求可能大不相同。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 97, topic: "誰發布的指引", question: "網路上隨便一篇部落格寫的「AI 可以這樣用」，其效力等同於自己所屬學校或機關的正式規定。", answer: "否", explanation: "部落格文章僅供參考，正式遵循標準仍以所屬單位發布的最新官方指引為準。", source: "教育部｜大專校院生成式 AI 參考指引", url: "https://www.edu.tw/" },
+      { id: 98, topic: "誰發布的指引", question: "隨著 AI 技術快速演進，政府與學校的 AI 參考指引也可能定期修訂，應留意發布或更新日期。", answer: "是", explanation: "查閱文件時養成看發布單位與版本的習慣，才能確保遵循的是現行規範。", source: "行政院｜生成式 AI 參考指引", url: "https://www.nstc.gov.tw/" },
+      { id: 99, topic: "誰發布的指引", question: "投稿國際期刊前，應該查閱「該期刊官方網站」的 AI 使用政策，而非只看去年的舊文章。", answer: "是", explanation: "各家出版商與期刊對 AI 潤飾、作圖與揭露的規定會隨時間調整，應以最新投稿須知為準。", source: "COPE｜Authorship and AI tools", url: "https://publicationethics.org/" },
+      { id: 100, topic: "誰發布的指引", question: "在評估任何 AI 生成或網路轉傳的「規範懶人包」時，回到原始官方公告核對是最穩妥的做法。", answer: "是", explanation: "懶人包可能簡化甚至誤傳細節，關鍵條文務必回到發布機關的原始文件確認。", source: "台灣事實查核中心｜資訊查核指引", url: "https://tfc-taiwan.org.tw/" }
+    ];
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const countButtons = document.querySelectorAll("#count-buttons .chip");
+    const topicSelect = document.getElementById("topic-select");
+    const topicHint = document.getElementById("topic-hint");
+    const startBtn = document.getElementById("start-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const toggleReviewBtn = document.getElementById("toggle-review-btn");
+
+    const topicBadge = document.getElementById("topic-badge");
+    const streakBadge = document.getElementById("streak-badge");
+    const streakText = document.getElementById("streak-text");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const scoreText = document.getElementById("score-text");
+    const questionText = document.getElementById("question-text");
+    const ansButtons = document.querySelectorAll(".ans-btn");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackStatus = document.getElementById("feedback-status");
+    const feedbackStreakNote = document.getElementById("feedback-streak-note");
+    const feedbackExplanation = document.getElementById("feedback-explanation");
+    const sourceLink = document.getElementById("source-link");
+
+    const resultTitle = document.getElementById("result-title");
+    const scoreRing = document.getElementById("score-ring");
+    const finalScoreNum = document.getElementById("final-score-num");
+    const finalTotalNum = document.getElementById("final-total-num");
+    const resultRate = document.getElementById("result-rate");
+    const maxStreakNum = document.getElementById("max-streak-num");
+    const wrongCountNum = document.getElementById("wrong-count-num");
+    const resultDesc = document.getElementById("result-desc");
+    const reviewSection = document.getElementById("review-section");
+    const reviewList = document.getElementById("review-list");
+
+    // Game State
+    let selectedCount = 10;
+    let selectedTopic = "ALL";
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let wrongAnswers = [];
+    let hasAnswered = false;
+
+    // Lightweight Confetti Particle Engine
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const ctx = confettiCanvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 36) {
+      const colors = ["#38bdf8", "#818cf8", "#e879f9", "#34d399", "#fbbf24"];
+      const originX = confettiCanvas.width / 2;
+      const originY = confettiCanvas.height * 0.45;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 6;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          size: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10
+        });
+      }
+      if (!animId) updateConfetti();
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18;
+        p.alpha -= 0.018;
+        p.rotation += p.rotSpeed;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(updateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    // Initialize Topic Dropdown
+    function initTopics() {
+      TOPICS.forEach((topic) => {
+        const count = QUESTIONS.filter((q) => q.topic === topic).length;
+        const option = document.createElement("option");
+        option.value = topic;
+        option.textContent = `📌 ${topic}（${count} 題）`;
+        topicSelect.appendChild(option);
+      });
+    }
+
+    function updateTopicHint() {
+      if (selectedTopic === "ALL") {
+        const actual = Math.min(selectedCount, QUESTIONS.length);
+        topicHint.textContent = `目前選擇：隨機混合，將從 100 題中隨機抽選 ${actual} 題。`;
+      } else {
+        const pool = QUESTIONS.filter((q) => q.topic === selectedTopic).length;
+        const actual = Math.min(selectedCount, pool);
+        topicHint.textContent = `目前選擇：「${selectedTopic}」，此主題共 ${pool} 題，本次將挑戰 ${actual} 題。`;
+      }
+    }
+
+    // Count Selection
+    countButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        countButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCount = Number(btn.dataset.count);
+        updateTopicHint();
+      });
+    });
+
+    // Topic Selection
+    topicSelect.addEventListener("change", (e) => {
+      selectedTopic = e.target.value;
+      updateTopicHint();
+    });
+
+    // Fisher-Yates Shuffle
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Start Game
+    startBtn.addEventListener("click", () => {
+      const pool = selectedTopic === "ALL"
+        ? QUESTIONS
+        : QUESTIONS.filter((q) => q.topic === selectedTopic);
+
+      const count = Math.min(selectedCount, pool.length);
+      currentQuiz = shuffle(pool).slice(0, count);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      maxStreak = 0;
+      wrongAnswers = [];
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      reviewSection.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    // Render Question
+    function renderQuestion() {
+      hasAnswered = false;
+      const q = currentQuiz[currentIndex];
+      topicBadge.textContent = q.topic;
+      progressText.textContent = `${currentIndex + 1} / ${currentQuiz.length}`;
+      progressFill.style.width = `${(currentIndex / currentQuiz.length) * 100}%`;
+      scoreText.textContent = score;
+      questionText.textContent = q.question;
+
+      if (streak >= 2) {
+        streakBadge.classList.remove("hidden");
+        streakBadge.classList.add("inline-flex");
+        streakText.textContent = streak;
+      } else {
+        streakBadge.classList.add("hidden");
+        streakBadge.classList.remove("inline-flex");
+      }
+
+      quizScreen.classList.remove("shake");
+      feedbackBox.classList.add("hidden");
+      ansButtons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("correct", "wrong", "opacity-45", "pulse-glow");
+      });
+    }
+
+    // Handle Answer Selection
+    function selectAnswer(userAns) {
+      if (hasAnswered) return;
+      hasAnswered = true;
+
+      const q = currentQuiz[currentIndex];
+      const isCorrect = userAns === q.answer;
+      const clickedBtn = Array.from(ansButtons).find((b) => b.dataset.ans === userAns);
+
+      ansButtons.forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.ans === q.answer) {
+          b.classList.add("correct");
+        } else {
+          b.classList.add("opacity-45");
+        }
+      });
+
+      if (isCorrect) {
+        score++;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+        scoreText.textContent = score;
+
+        if (clickedBtn) clickedBtn.classList.add("pulse-glow");
+        feedbackStatus.textContent = "🎉 答對了！";
+        feedbackStatus.className = "text-lg sm:text-xl font-black text-emerald-400";
+
+        if (streak >= 2) {
+          feedbackStreakNote.textContent = `🔥 連勝 ${streak} 題！`;
+          feedbackStreakNote.classList.remove("hidden");
+          streakBadge.classList.remove("hidden");
+          streakBadge.classList.add("inline-flex");
+          streakText.textContent = streak;
+        } else {
+          feedbackStreakNote.classList.add("hidden");
+        }
+
+        launchConfetti(streak >= 3 ? 50 : 28);
+      } else {
+        streak = 0;
+        wrongAnswers.push({ question: q, userAns });
+        streakBadge.classList.add("hidden");
+        streakBadge.classList.remove("inline-flex");
+        feedbackStreakNote.classList.add("hidden");
+
+        if (clickedBtn) {
+          clickedBtn.classList.remove("opacity-45");
+          clickedBtn.classList.add("wrong");
+        }
+        quizScreen.classList.remove("shake");
+        void quizScreen.offsetWidth; // trigger reflow for animation
+        quizScreen.classList.add("shake");
+
+        feedbackStatus.textContent = `❌ 答錯了！正確答案是「${q.answer}」`;
+        feedbackStatus.className = "text-lg sm:text-xl font-black text-rose-400";
+      }
+
+      feedbackExplanation.textContent = q.explanation;
+      sourceLink.textContent = q.source || "查看參考資料";
+      sourceLink.href = q.url || "#";
+      feedbackBox.classList.remove("hidden");
+
+      const nextLabel = currentIndex === currentQuiz.length - 1 ? "查看結算結果" : "下一題";
+      nextBtn.querySelector("span").textContent = nextLabel;
+    }
+
+    ansButtons.forEach((btn) => {
+      btn.addEventListener("click", () => selectAnswer(btn.dataset.ans));
+    });
+
+    // Go Next
+    function goNext() {
+      if (!hasAnswered) return;
+      currentIndex++;
+      if (currentIndex < currentQuiz.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    nextBtn.addEventListener("click", goNext);
+
+    // Keyboard Shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (quizScreen.classList.contains("hidden")) return;
+      const key = e.key.toLowerCase();
+      if (!hasAnswered) {
+        if (key === "o" || key === "arrowleft") {
+          selectAnswer("是");
+        } else if (key === "x" || key === "arrowright") {
+          selectAnswer("否");
+        }
+      } else if (key === "enter" || key === " ") {
+        e.preventDefault();
+        goNext();
+      }
+    });
+
+    // Show Result Screen
+    function showResult() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      progressFill.style.width = "100%";
+
+      const total = currentQuiz.length;
+      const rate = score / total;
+      const pct = Math.round(rate * 100);
+
+      finalScoreNum.textContent = score;
+      finalTotalNum.textContent = total;
+      resultRate.textContent = `${pct}% 正確`;
+      maxStreakNum.textContent = maxStreak;
+      wrongCountNum.textContent = wrongAnswers.length;
+
+      // Animate SVG Score Ring
+      const circumference = 2 * Math.PI * 52;
+      const offset = circumference - rate * circumference;
+      scoreRing.style.strokeDashoffset = circumference;
+      setTimeout(() => {
+        scoreRing.style.strokeDashoffset = offset;
+      }, 60);
+
+      if (rate === 1) {
+        resultTitle.textContent = "🏆 AI 鑑識大師";
+        resultDesc.textContent = "滿分過關！你對 AI 的邊界、查證與風險瞭若指掌，完全不會被它唬住。";
+        launchConfetti(80);
+      } else if (rate >= 0.8) {
+        resultTitle.textContent = "🌟 AI 資深老手";
+        resultDesc.textContent = "表現超亮眼！大部分的陷阱你都識破了，已經跟 AI 非常熟囉。";
+        launchConfetti(50);
+      } else if (rate >= 0.6) {
+        resultTitle.textContent = "💡 AI 進階玩家";
+        resultDesc.textContent = "觀念很不錯！再多留意幾題的來源查核細節，就能更上一層樓。";
+      } else {
+        resultTitle.textContent = "👋 AI 初次見面";
+        resultDesc.textContent = "別灰心，點開下方錯題回顧看看解析，你會很快變成 AI 達人！";
+      }
+
+      // Build Wrong Answer Review List
+      reviewList.innerHTML = "";
+      if (wrongAnswers.length > 0) {
+        toggleReviewBtn.classList.remove("hidden");
+        toggleReviewBtn.textContent = `查看錯題回顧 (${wrongAnswers.length})`;
+        wrongAnswers.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "rounded-2xl bg-slate-900/75 border border-white/10 p-4";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-sky-400">${item.question.topic}</span>
+              <span class="text-xs font-bold text-rose-400">你選：${item.userAns} ｜ 正解：${item.question.answer}</span>
+            </div>
+            <p class="text-sm font-bold text-white mb-2">${idx + 1}. ${item.question.question}</p>
+            <p class="text-xs text-slate-300 leading-relaxed mb-2">${item.question.explanation}</p>
+            <a href="${item.question.url || '#'}" target="_blank" rel="noopener noreferrer"
+              class="text-[11px] text-sky-400 hover:text-sky-300 underline decoration-sky-400/40">
+              來源：${item.question.source || '參考資料'}
+            </a>
+          `;
+          reviewList.appendChild(card);
+        });
+      } else {
+        toggleReviewBtn.classList.add("hidden");
+      }
+    }
+
+    // Toggle Wrong Answer Review
+    toggleReviewBtn.addEventListener("click", () => {
+      const isHidden = reviewSection.classList.contains("hidden");
+      reviewSection.classList.toggle("hidden");
+      toggleReviewBtn.textContent = isHidden
+        ? "收合錯題回顧"
+        : `查看錯題回顧 (${wrongAnswers.length})`;
+    });
+
+    // Restart Game
+    restartBtn.addEventListener("click", () => {
+      resultScreen.classList.add("hidden");
+      reviewSection.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+
+    // Boot
+    initTopics();
+    updateTopicHint();
+  </script>
+</body>
+</html>
